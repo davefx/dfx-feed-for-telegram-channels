@@ -4,7 +4,7 @@ Tags: telegram, channel, feed, shortcode, block
 Requires at least: 5.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -82,6 +82,9 @@ The "More plugins" tab of the Settings page lists the author's other plugins. Wh
 * Privacy Policy: https://davefx.com/en/privacy-policy/
 
 == Changelog ==
+
+= 2.1.1 =
+* The "More plugins" tab loads its styles through wp_add_inline_style() instead of printing a style tag.
 
 = 2.1.0 =
 * The Settings page has a "More plugins" tab with the author's other plugins. The list is downloaded from davefx.com only when that tab is opened (see External services).
