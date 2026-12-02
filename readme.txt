@@ -4,7 +4,7 @@ Tags: telegram, channel, feed, shortcode, block
 Requires at least: 5.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -82,6 +82,9 @@ The "More plugins" tab of the Settings page lists the author's other plugins. Wh
 * Privacy Policy: https://davefx.com/en/privacy-policy/
 
 == Changelog ==
+
+= 2.1.2 =
+* Fix: the "Test Connection" and "Reload All Messages" buttons in Settings did nothing, because their script ran before the page had loaded them. Thanks to Overkill82 for the report and the diagnosis (GitHub issue #31).
 
 = 2.1.1 =
 * The "More plugins" tab loads its styles through wp_add_inline_style() instead of printing a style tag.

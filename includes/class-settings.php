@@ -10,10 +10,14 @@ class Settings {
     }
 
     public function enqueue_settings_scripts() {
-        wp_register_script('dfxfftc-settings', false, [], DFXFFTC_VER);
+        // In the footer and after DOMContentLoaded, so the buttons exist when the script looks for them (issue #31).
+        wp_register_script('dfxfftc-settings', false, [], DFXFFTC_VER, ['in_footer' => true]);
         wp_enqueue_script('dfxfftc-settings');
         wp_add_inline_script('dfxfftc-settings', "
-            document.getElementById('dfxfftc-test-btn').addEventListener('click', function(e){
+          document.addEventListener('DOMContentLoaded', function(){
+            var testBtn = document.getElementById('dfxfftc-test-btn');
+            var reloadForm = document.getElementById('dfxfftc-reload-form');
+            if (testBtn) testBtn.addEventListener('click', function(e){
                 e.preventDefault();
                 document.getElementById('dfxfftc-test-result').textContent = 'Testing...';
                 fetch(ajaxurl + '?action=dfxfftc_test')
@@ -22,7 +26,7 @@ class Settings {
                     document.getElementById('dfxfftc-test-result').innerHTML = resp.success ? '<span style=\"color:green\">'+resp.data+'</span>' : '<span style=\"color:red\">'+resp.data+'</span>';
                   });
             });
-            document.getElementById('dfxfftc-reload-form').addEventListener('submit', function(e){
+            if (reloadForm) reloadForm.addEventListener('submit', function(e){
                 e.preventDefault();
                 var resultDiv = document.getElementById('dfxfftc-reload-result');
                 var btn = document.getElementById('dfxfftc-reload-btn');
@@ -41,6 +45,7 @@ class Settings {
                     resultDiv.innerHTML = '<span style=\"color:red;\">Error: '+err.message+'</span>';
                 });
             });
+          });
         ");
     }
 
