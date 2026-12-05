@@ -4,7 +4,7 @@ Tags: telegram, channel, feed, shortcode, block
 Requires at least: 5.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -75,13 +75,16 @@ Telegram Bot API, provided by Telegram FZ-LLC.
 * Privacy Policy: https://telegram.org/privacy
 * Bot API documentation: https://core.telegram.org/bots/api
 
-= Author's plugin catalog (davefx.com) =
+= Plugin icons (WordPress.org) =
 
-The "More plugins" tab of the Settings page lists the author's other plugins. When an administrator opens that tab, the plugin downloads the list from https://davefx.com/plugins.json, at most once a week. Nothing about the site or its users is sent: the request identifies itself only as DFX-Plugin-Showcase and its version, although, as with any web request, davefx.com's server receives the IP address of the server making it. If the file cannot be reached, a copy bundled with the plugin is shown.
+The "More plugins" tab of the Settings page lists the author's other plugins from a list included in this plugin; nothing is downloaded. When an administrator opens that tab, the browser shows those plugins' icons from WordPress.org (https://ps.w.org), as WordPress's own plugin installer does.
 
-* Privacy Policy: https://davefx.com/en/privacy-policy/
+* Privacy Policy: https://wordpress.org/about/privacy/
 
 == Changelog ==
+
+= 2.1.3 =
+* The "More plugins" tab no longer downloads anything: the list of the author's plugins is included in the plugin.
 
 = 2.1.2 =
 * Fix: the "Test Connection" and "Reload All Messages" buttons in Settings did nothing, because their script ran before the page had loaded them. Thanks to Overkill82 for the report and the diagnosis (GitHub issue #31).

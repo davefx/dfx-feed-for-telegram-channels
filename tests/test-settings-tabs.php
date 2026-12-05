@@ -78,24 +78,15 @@ class Test_Settings_Tabs extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The catalog request does not carry the site's address.
+	 * The "More plugins" tab downloads nothing: the list is bundled (WordPress.org guidelines 7 and 9).
 	 */
-	public function test_catalog_request_does_not_name_the_site() {
-		$agent = null;
-		add_filter(
-			'pre_http_request',
-			static function ( $pre, $args ) use ( &$agent ) {
-				$agent = $args['user-agent'];
-				return $pre;
-			},
-			5,
-			2
-		);
+	public function test_more_plugins_tab_makes_no_request() {
+		set_transient( 'dfx_plugin_showcase_catalog', array( 'stale' => true ) );
 
 		$this->render( 'more-plugins' );
 
-		$this->assertNotNull( $agent );
-		$this->assertStringNotContainsString( wp_parse_url( home_url(), PHP_URL_HOST ), $agent );
+		$this->assertSame( array(), $this->requests );
+		$this->assertFalse( get_transient( 'dfx_plugin_showcase_catalog' ) );
 	}
 
 	/**
