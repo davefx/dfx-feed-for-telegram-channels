@@ -13,14 +13,24 @@ class Settings {
         // In the footer and after DOMContentLoaded, so the buttons exist when the script looks for them (issue #31).
         wp_register_script('dfxfftc-settings', false, [], DFXFFTC_VER, ['in_footer' => true]);
         wp_enqueue_script('dfxfftc-settings');
-        wp_add_inline_script('dfxfftc-settings', "
+        $i18n = [
+            'testing'   => __('Testing…', 'dfx-feed-for-telegram-channels'),
+            'reloading' => __('Reloading messages. This may take a moment.', 'dfx-feed-for-telegram-channels'),
+            /* translators: %s: error message. */
+            'failed'    => __('Failed: %s', 'dfx-feed-for-telegram-channels'),
+            /* translators: %s: error message. */
+            'error'     => __('Error: %s', 'dfx-feed-for-telegram-channels'),
+            'testNonce' => wp_create_nonce('dfxfftc_test'),
+        ];
+        wp_add_inline_script('dfxfftc-settings', 'var dfxfftcSettings = ' . wp_json_encode($i18n) . ";
           document.addEventListener('DOMContentLoaded', function(){
+            var t = window.dfxfftcSettings;
             var testBtn = document.getElementById('dfxfftc-test-btn');
             var reloadForm = document.getElementById('dfxfftc-reload-form');
             if (testBtn) testBtn.addEventListener('click', function(e){
                 e.preventDefault();
-                document.getElementById('dfxfftc-test-result').textContent = 'Testing...';
-                fetch(ajaxurl + '?action=dfxfftc_test')
+                document.getElementById('dfxfftc-test-result').textContent = t.testing;
+                fetch(ajaxurl + '?action=dfxfftc_test&_wpnonce=' + encodeURIComponent(t.testNonce))
                   .then(function(r){return r.json();})
                   .then(function(resp){
                     document.getElementById('dfxfftc-test-result').innerHTML = resp.success ? '<span style=\"color:green\">'+resp.data+'</span>' : '<span style=\"color:red\">'+resp.data+'</span>';
@@ -31,18 +41,18 @@ class Settings {
                 var resultDiv = document.getElementById('dfxfftc-reload-result');
                 var btn = document.getElementById('dfxfftc-reload-btn');
                 btn.disabled = true;
-                resultDiv.innerHTML = '<span style=\"color:blue;\">Reloading messages... This may take a moment.</span>';
+                resultDiv.innerHTML = '<span style=\"color:blue;\">' + t.reloading + '</span>';
                 var data = new FormData(this);
                 data.append('action', 'dfxfftc_reload');
                 fetch(ajaxurl, { method: 'POST', body: data })
                 .then(function(r){return r.json();})
                 .then(function(resp){
                     btn.disabled = false;
-                    resultDiv.innerHTML = resp.success ? '<span style=\"color:green;\">'+resp.data+'</span>' : '<span style=\"color:red;\">Failed: '+resp.data+'</span>';
+                    resultDiv.innerHTML = resp.success ? '<span style=\"color:green;\">'+resp.data+'</span>' : '<span style=\"color:red;\">' + t.failed.replace('%s', resp.data) + '</span>';
                 })
                 .catch(function(err) {
                     btn.disabled = false;
-                    resultDiv.innerHTML = '<span style=\"color:red;\">Error: '+err.message+'</span>';
+                    resultDiv.innerHTML = '<span style=\"color:red;\">' + t.error.replace('%s', err.message) + '</span>';
                 });
             });
           });
@@ -86,7 +96,7 @@ class Settings {
     }
 
     public function render_page() {
-        $bot_token = esc_attr(get_option('dfxfftc_bot_token', ''));
+        $bot_token = (string) get_option('dfxfftc_bot_token', '');
         $channel = esc_attr(get_option('dfxfftc_channel', ''));
         ?>
         <div class="wrap">
@@ -109,13 +119,25 @@ class Settings {
             }
             ?>
 
-            <h2>How to setup your Telegram Bot</h2>
+            <h2><?php esc_html_e('How to set up your Telegram bot', 'dfx-feed-for-telegram-channels'); ?></h2>
             <ol>
-                <li>Open Telegram and chat with <a href="https://t.me/botfather" target="_blank">@BotFather</a></li>
-                <li>Send <code>/newbot</code>, follow instructions, and copy your bot token.</li>
-                <li>Paste the bot token below and click "Save Settings".</li>
-                <li>Add your bot as an <strong>admin</strong> to each Telegram channel you want to display (channel &rarr; Administrators &rarr; Add Admin &rarr; [YOUR BOT USERNAME]).</li>
-                <li>Use any channel with your bot by specifying the channel username in the shortcode or block (e.g., <code>[dfxfftc_channel_feed channel="@yourchannel"]</code>).</li>
+                <li><?php
+                    /* translators: %s: link to @BotFather. */
+                    printf(esc_html__('Open Telegram and chat with %s.', 'dfx-feed-for-telegram-channels'), '<a href="https://t.me/botfather" target="_blank" rel="noopener">@BotFather</a>');
+                ?></li>
+                <li><?php
+                    /* translators: %s: the /newbot command. */
+                    printf(esc_html__('Send %s, follow the instructions and copy your bot token.', 'dfx-feed-for-telegram-channels'), '<code>/newbot</code>');
+                ?></li>
+                <li><?php esc_html_e('Paste the bot token below and click "Save Settings".', 'dfx-feed-for-telegram-channels'); ?></li>
+                <li><?php
+                    /* translators: %s: Telegram menu path (channel → Administrators → Add Admin → bot username). */
+                    printf(esc_html__('Add your bot as an administrator of each Telegram channel you want to display (%s).', 'dfx-feed-for-telegram-channels'), esc_html__('channel → Administrators → Add Admin → your bot\'s username', 'dfx-feed-for-telegram-channels'));
+                ?></li>
+                <li><?php
+                    /* translators: %s: example shortcode. */
+                    printf(esc_html__('Use any channel your bot is in by giving its username in the shortcode or block (for example, %s).', 'dfx-feed-for-telegram-channels'), '<code>[dfxfftc_channel_feed channel="@yourchannel"]</code>');
+                ?></li>
             </ol>
 
             <form method="post" action="options.php">
@@ -123,7 +145,7 @@ class Settings {
                 <table class="form-table">
                     <tr>
                         <th><?php esc_html_e('Telegram Bot Token', 'dfx-feed-for-telegram-channels'); ?></th>
-                        <td><input type="text" name="dfxfftc_bot_token" value="<?php echo $bot_token; ?>" size="50" autocomplete="off"/></td>
+                        <td><input type="text" name="dfxfftc_bot_token" value="<?php echo esc_attr($bot_token); ?>" size="50" autocomplete="off"/></td>
                     </tr>
                     <tr>
                         <th><?php esc_html_e('Test Channel Username (optional)', 'dfx-feed-for-telegram-channels'); ?></th>
@@ -155,20 +177,25 @@ class Settings {
             </form>
             <div id="dfxfftc-reload-result"></div>
             <hr>
-            <h4>Troubleshooting</h4>
+            <h4><?php esc_html_e('Troubleshooting', 'dfx-feed-for-telegram-channels'); ?></h4>
             <ul>
-                <li>If test fails, check your bot token and ensure the bot is an admin/member in your channel.</li>
-                <li>The Telegram Bot API will only receive messages that happen after your bot joins the channel (no access to full history before that point).</li>
+                <li><?php esc_html_e('If the test fails, check your bot token and make sure the bot is an administrator or member of your channel.', 'dfx-feed-for-telegram-channels'); ?></li>
+                <li><?php esc_html_e('The Telegram Bot API only receives messages posted after your bot joins the channel: earlier history is not available.', 'dfx-feed-for-telegram-channels'); ?></li>
             </ul>
         </div>
         <?php
     }
 
     public function ajax_test_bot_channel() {
+        // The test calls Telegram and stores the messages it gets: administrators only.
+        check_ajax_referer('dfxfftc_test');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(__('You are not allowed to do this.', 'dfx-feed-for-telegram-channels'), 403);
+        }
         $bot_token = get_option('dfxfftc_bot_token', '');
         $channel = get_option('dfxfftc_channel', '');
         if (!$bot_token || !$channel) {
-            wp_send_json_error('Please set both Bot Token and Channel.');
+            wp_send_json_error(__('Please set both the bot token and the test channel.', 'dfx-feed-for-telegram-channels'));
         }
         
         $results = [];
@@ -177,16 +204,19 @@ class Settings {
         $url = "https://api.telegram.org/bot" . urlencode($bot_token) . "/getChat?chat_id=" . urlencode($channel);
         $resp = wp_remote_get($url);
         if (is_wp_error($resp)) {
-            wp_send_json_error('Network error: ' . $resp->get_error_message());
+            /* translators: %s: error message. */
+            wp_send_json_error(sprintf(__('Network error: %s', 'dfx-feed-for-telegram-channels'), esc_html($resp->get_error_message())));
         }
         $body = json_decode(wp_remote_retrieve_body($resp), true);
         if (!isset($body['ok']) || !$body['ok']) {
-            wp_send_json_error('Telegram returned error: ' . (isset($body['description']) ? $body['description'] : 'Unknown error.'));
+            /* translators: %s: error message from Telegram. */
+            wp_send_json_error(sprintf(__('Telegram returned an error: %s', 'dfx-feed-for-telegram-channels'), esc_html($body['description'] ?? __('Unknown error.', 'dfx-feed-for-telegram-channels'))));
         }
         
         $channel_title = $body['result']['title'] ?? $channel;
         $channel_type = $body['result']['type'] ?? 'unknown';
-        $results[] = '<strong>✓ Channel Found:</strong> ' . esc_html($channel_title) . ' (Type: ' . esc_html($channel_type) . ')';
+        /* translators: 1: channel title, 2: chat type (channel, supergroup…). */
+        $results[] = '<strong>✓ ' . esc_html__('Channel found:', 'dfx-feed-for-telegram-channels') . '</strong> ' . sprintf(esc_html__('%1$s (type: %2$s)', 'dfx-feed-for-telegram-channels'), esc_html($channel_title), esc_html($channel_type));
         
         // Check if bot is an administrator
         $bot_info_url = "https://api.telegram.org/bot" . urlencode($bot_token) . "/getMe";
@@ -205,9 +235,11 @@ class Settings {
                     if (isset($member_body['ok']) && $member_body['ok']) {
                         $status = $member_body['result']['status'] ?? 'unknown';
                         if ($status === 'administrator' || $status === 'creator') {
-                            $results[] = '<strong>✓ Bot is Administrator:</strong> @' . esc_html($bot_username) . ' has admin privileges';
+                            /* translators: %s: bot username. */
+                            $results[] = '<strong>✓ ' . esc_html__('Bot is an administrator:', 'dfx-feed-for-telegram-channels') . '</strong> ' . sprintf(esc_html__('@%s has administrator rights.', 'dfx-feed-for-telegram-channels'), esc_html($bot_username));
                         } else {
-                            $results[] = '<strong>⚠ Bot Status:</strong> @' . esc_html($bot_username) . ' is ' . esc_html($status) . ' (should be administrator for full access)';
+                            /* translators: 1: bot username, 2: member status in the channel. */
+                            $results[] = '<strong>⚠ ' . esc_html__('Bot status:', 'dfx-feed-for-telegram-channels') . '</strong> ' . sprintf(esc_html__('@%1$s is %2$s (it should be an administrator for full access).', 'dfx-feed-for-telegram-channels'), esc_html($bot_username), esc_html($status));
                         }
                     }
                 }
@@ -219,7 +251,8 @@ class Settings {
         $message_count = count($messages);
         
         if ($message_count > 0) {
-            $results[] = '<strong>✓ Accessible Messages:</strong> ' . $message_count . ' message(s) currently available';
+            /* translators: %d: number of messages. */
+            $results[] = '<strong>✓ ' . esc_html__('Accessible messages:', 'dfx-feed-for-telegram-channels') . '</strong> ' . esc_html(sprintf(_n('%d message currently available.', '%d messages currently available.', $message_count, 'dfx-feed-for-telegram-channels'), $message_count));
             
             // Show info about the most recent message
             if (isset($messages[0])) {
@@ -227,15 +260,13 @@ class Settings {
                 $date = date('Y-m-d H:i:s', $latest['date']);
                 $preview = mb_substr($latest['text'] ?? '', 0, 50);
                 if (strlen($latest['text'] ?? '') > 50) $preview .= '...';
-                $results[] = '<strong>Latest Message:</strong> ' . esc_html($date) . ' - "' . esc_html($preview) . '"';
+                $results[] = '<strong>' . esc_html__('Latest message:', 'dfx-feed-for-telegram-channels') . '</strong> ' . esc_html($date) . ' - "' . esc_html($preview) . '"';
             }
         } else {
-            $results[] = '<strong>⚠ No Messages:</strong> No messages currently accessible. Make sure:
-                <ul style="margin-top:5px;">
-                    <li>The bot was added to the channel</li>
-                    <li>Messages have been posted AFTER the bot was added</li>
-                    <li>The bot has the necessary permissions</li>
-                </ul>';
+            $results[] = '<strong>⚠ ' . esc_html__('No messages:', 'dfx-feed-for-telegram-channels') . '</strong> ' . esc_html__('No messages are accessible right now. Make sure that:', 'dfx-feed-for-telegram-channels')
+                . '<ul style="margin-top:5px;"><li>' . esc_html__('the bot was added to the channel;', 'dfx-feed-for-telegram-channels') . '</li>'
+                . '<li>' . esc_html__('messages were posted after the bot was added;', 'dfx-feed-for-telegram-channels') . '</li>'
+                . '<li>' . esc_html__('the bot has the permissions it needs.', 'dfx-feed-for-telegram-channels') . '</li></ul>';
         }
         
         wp_send_json_success(implode('<br>', $results));
@@ -245,21 +276,21 @@ class Settings {
         check_ajax_referer('dfxfftc_reload', 'dfxfftc_reload_nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_send_json_error('Permission denied.');
+            wp_send_json_error(__('You are not allowed to do this.', 'dfx-feed-for-telegram-channels'), 403);
         }
         
         $bot_token = get_option('dfxfftc_bot_token', '');
         $channel = sanitize_text_field($_POST['channel'] ?? '');
         
         if (!$bot_token || !$channel) {
-            wp_send_json_error('Please set both Bot Token and Channel.');
+            wp_send_json_error(__('Please set both the bot token and the channel.', 'dfx-feed-for-telegram-channels'));
         }
         
         // Fetch all available messages (limit to 100 for safety)
         $messages = API::instance()->fetch_channel_messages($channel, 100);
         
         if (empty($messages)) {
-            wp_send_json_error('No messages found. Make sure the bot is admin and messages have been posted after the bot was added.');
+            wp_send_json_error(__('No messages found. Make sure the bot is an administrator and that messages were posted after the bot was added.', 'dfx-feed-for-telegram-channels'));
         }
         
         $count = count($messages);

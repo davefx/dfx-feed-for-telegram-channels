@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class DFX_Plugin_Showcase {
 
-	private const VERSION = '1.1.0';
+	private const VERSION = '1.1.1';
 
 	private const SCHEMA = 1;
 

@@ -76,7 +76,7 @@ class PostType {
         $new_columns['cb'] = $columns['cb'];
         $new_columns['title'] = __('Message Preview', 'dfx-feed-for-telegram-channels');
         $new_columns['channel'] = __('Channel', 'dfx-feed-for-telegram-channels');
-        $new_columns['author'] = __('Author', 'dfx-feed-for-telegram-channels');
+        $new_columns['tg_author'] = __('Author', 'dfx-feed-for-telegram-channels');
         $new_columns['media'] = __('Media', 'dfx-feed-for-telegram-channels');
         $new_columns['message_id'] = __('Message ID', 'dfx-feed-for-telegram-channels');
         $new_columns['visibility'] = __('Visibility', 'dfx-feed-for-telegram-channels');
@@ -104,13 +104,19 @@ class PostType {
                     echo '—';
                 }
                 break;
-            case 'author':
+            case 'tg_author':
                 $author = get_post_meta($post_id, '_dfxfftc_author', true);
-                if ($author) {
-                    $display = $author['name'] ?? '';
+                // Channel posts store a signature; other authors, first/last name and username (see API::fetch_channel_messages).
+                $display = '';
+                if (is_array($author)) {
+                    $display = !empty($author['signature'])
+                        ? (string) $author['signature']
+                        : trim(($author['first_name'] ?? '') . ' ' . ($author['last_name'] ?? ''));
                     if (!empty($author['username'])) {
-                        $display .= ' (@' . $author['username'] . ')';
+                        $display = trim($display . ' (@' . $author['username'] . ')');
                     }
+                }
+                if ('' !== $display) {
                     echo esc_html($display);
                 } else {
                     echo '—';
@@ -595,12 +601,12 @@ class PostType {
     public function ajax_refresh_messages() {
         check_ajax_referer('dfxfftc_refresh');
         if (!current_user_can('manage_options')) {
-            wp_send_json_error('No permission.');
+            wp_send_json_error(__('You are not allowed to do this.', 'dfx-feed-for-telegram-channels'), 403);
         }
 
         $channel = sanitize_text_field($_POST['channel'] ?? '');
         if (empty($channel)) {
-            wp_send_json_error('Channel parameter is required.');
+            wp_send_json_error(__('Please choose a channel.', 'dfx-feed-for-telegram-channels'));
         }
 
         $limit = intval(get_option('dfxfftc_default_count', 10));

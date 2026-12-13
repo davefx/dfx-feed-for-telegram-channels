@@ -97,7 +97,7 @@ class Shortcodes {
         // Check if bot token is configured
         $bot_token = get_option('dfxfftc_bot_token');
         if (!$bot_token) {
-            return $this->render_error(__('Telegram Bot Token not configured. Please configure it in Settings → DFX Telegram Feed.', 'dfx-feed-for-telegram-channels'));
+            return $this->render_error(__('Telegram Bot Token not configured. Please configure it in Telegram Messages → Settings.', 'dfx-feed-for-telegram-channels'));
         }
         
         // Smart on-demand refresh: Check if last update is > 10 minutes old
@@ -152,7 +152,7 @@ class Shortcodes {
         // Check if bot token is configured
         $bot_token = get_option('dfxfftc_bot_token');
         if (!$bot_token) {
-            return $this->render_error(__('Telegram Bot Token not configured. Please configure it in Settings → DFX Telegram Feed.', 'dfx-feed-for-telegram-channels'));
+            return $this->render_error(__('Telegram Bot Token not configured. Please configure it in Telegram Messages → Settings.', 'dfx-feed-for-telegram-channels'));
         }
         
         // For browsing you might want to paginate, but for now show all

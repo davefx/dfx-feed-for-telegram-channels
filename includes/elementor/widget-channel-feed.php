@@ -73,10 +73,6 @@ class Widget_Channel_Feed extends \Elementor\Widget_Base {
             [
                 'label' => __('Background Color', 'dfx-feed-for-telegram-channels'),
                 'type' => \Elementor\Controls_Manager::COLOR,
-                'scheme' => [
-                    'type' => \Elementor\Core\Schemes\Color::get_type(),
-                    'value' => \Elementor\Core\Schemes\Color::COLOR_1,
-                ],
             ]
         );
         
@@ -148,10 +144,6 @@ class Widget_Channel_Feed extends \Elementor\Widget_Base {
             [
                 'label' => __('Background Color', 'dfx-feed-for-telegram-channels'),
                 'type' => \Elementor\Controls_Manager::COLOR,
-                'scheme' => [
-                    'type' => \Elementor\Core\Schemes\Color::get_type(),
-                    'value' => \Elementor\Core\Schemes\Color::COLOR_1,
-                ],
                 'selectors' => [
                     '{{WRAPPER}} .dfxfftc-message' => 'background-color: {{VALUE}};',
                 ],

@@ -35,6 +35,9 @@ Thumbs.db
 /.distignore
 /build-zip.sh
 
+# The user manual (Markdown, screenshots, wp-env demo site), published on davefx.com
+/docs
+
 # PHP tests and their tooling
 /tests
 /vendor

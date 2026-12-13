@@ -22,6 +22,8 @@ class Blocks {
                 $channel_feed_asset['dependencies'],
                 $channel_feed_asset['version']
             );
+            // The editor panels' texts come from the language pack (or languages/ in this plugin).
+            wp_set_script_translations('dfxfftc-channel-feed-block', 'dfx-feed-for-telegram-channels', DFXFFTC_PATH . 'languages');
             
             // Register editor styles
             wp_register_style(
@@ -162,6 +164,8 @@ class Blocks {
                 $channel_browser_asset['dependencies'],
                 $channel_browser_asset['version']
             );
+            // The editor panels' texts come from the language pack (or languages/ in this plugin).
+            wp_set_script_translations('dfxfftc-channel-browser-block', 'dfx-feed-for-telegram-channels', DFXFFTC_PATH . 'languages');
             
             // Register editor styles - use same frontend styles
             wp_register_style(

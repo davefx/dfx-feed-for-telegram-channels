@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"core": null,
+	"phpVersion": "8.3",
+	"port": 8947,
+	"plugins": [],
+	"mappings": {
+		"wp-content/plugins/dfx-feed-for-telegram-channels": "../../..",
+		"wp-content/plugins/elementor": "https://downloads.wordpress.org/plugin/elementor.latest-stable.zip",
+		"wp-content/mu-plugins/dfx-manual-telegram.php": "./dfx-manual-telegram.php"
+	},
+	"config": {
+		"WP_ENVIRONMENT_TYPE": "local",
+		"WP_DEBUG": false,
+		"WP_MEMORY_LIMIT": "256M"
+	},
+	"testsEnvironment": false
+}

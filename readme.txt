@@ -4,7 +4,7 @@ Tags: telegram, channel, feed, shortcode, block
 Requires at least: 5.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -29,7 +29,7 @@ DFX Feed for Telegram Channels mirrors messages from one or more Telegram channe
 
 1. Upload the plugin to the `/wp-content/plugins/` directory, or install via the WordPress plugins screen.
 2. Activate the plugin through the 'Plugins' menu.
-3. In WordPress admin, go to **Settings → Telegram Feed**.
+3. In WordPress admin, go to **Telegram Messages → Settings**.
 4. Create a Telegram bot via [@BotFather](https://t.me/botfather), paste the bot token into the settings page, and save.
 5. Add the bot as an **administrator** of every channel you want to mirror.
 6. Add a shortcode such as `[dfxfftc_channel_feed channel="@yourchannel" count="10"]` to a page, or use the "Feed for Telegram Channels" Gutenberg block / Elementor widget.
@@ -82,6 +82,14 @@ The "More plugins" tab of the Settings page lists the author's other plugins fro
 * Privacy Policy: https://wordpress.org/about/privacy/
 
 == Changelog ==
+
+= 2.1.4 =
+* Fix: the Elementor widgets no longer break the Elementor editor (they used colour schemes that current Elementor removed).
+* Fix: the Author column in Telegram Messages now shows the signature or the author's name.
+* Fix: the block settings in the editor are now translated.
+* Fix: only administrators can run Test Connection, and the request is protected with a nonce.
+* The settings page and its messages can now be translated, and they point to the right menu (Telegram Messages > Settings).
+* The "More plugins" tab now lists Wareferry for WINIT.
 
 = 2.1.3 =
 * The "More plugins" tab no longer downloads anything: the list of the author's plugins is included in the plugin.

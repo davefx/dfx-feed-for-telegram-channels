@@ -67,6 +67,18 @@
 			"icon": "https://ps.w.org/random-user-ids/assets/icon-256x256.png",
 			"wporg": "random-user-ids",
 			"dirs": ["random-user-ids", "dfx-random-user-id"]
+		},
+		{
+			"id": "wareferry",
+			"name": "Wareferry for WINIT",
+			"description": {
+				"en": "Send WooCommerce orders to your WINIT overseas warehouse, keep your stock in sync and track every parcel, without giving WINIT access to your store.",
+				"es": "Envía los pedidos de WooCommerce al almacén de WINIT en el extranjero, mantiene el stock sincronizado y sigue cada paquete, sin dar a WINIT acceso a la tienda."
+			},
+			"url": "https://wordpress.org/plugins/wareferry-for-winit/",
+			"icon": "https://ps.w.org/wareferry-for-winit/assets/icon.svg",
+			"wporg": "wareferry-for-winit",
+			"dirs": ["wareferry-for-winit", "wareferry-for-winit-premium", "wareferry-winit"]
 		}
 	]
 }
